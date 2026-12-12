@@ -16,7 +16,7 @@ VII. Reporte final:
 
 ## Estructura del Proyecto
 - `data/raw/`: Almacenamiento de los conjuntos de datos originales sin alterar.
-- `src/toolkit.py`: funciones de preprocesamiento (`ColumnTransformer`), validación cruzada (`evaluate_model`) e interpretabilidad (`explain_model`).
+- `src/toolkit.py`: funciones de preprocesamiento (`ColumnTransformer`), (`crear_pipeline_estimador`), validación cruzada (`evaluate_model`) e interpretabilidad (`explain_model`).
 - `notebooks/`: 
 - `reports/`: Figuras y tablas exportadas automáticamente.
 
