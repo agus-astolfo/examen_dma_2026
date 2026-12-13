@@ -1,4 +1,3 @@
-
 ###
 ### Ejercicio 2: preparación de secuencias para la LSTM
 ####
@@ -7,11 +6,17 @@ import numpy as np
 def crear_secuencias(datos, ventana=12):
 
     """
-    Recibe un array de forma (n, 1) con la serie ya escalada y el
-    tamaño de la ventana (cantidad de meses anteriores).
+    Recibe:
+    - datos: array de NumPy de forma (n, 1) con la serie temporal
+      (ya escalada, si corresponde).
+    - ventana: cantidad de observaciones anteriores que forman cada
+      entrada (12 por defecto, es decir, un año de datos mensuales).
 
-    Devuelve X con las ventanas de entrada (n - ventana, ventana)
-    e y con el valor siguiente a cada ventana (n - ventana,).
+    Devuelve:
+    - X: array de forma (n - ventana, ventana), una fila por ventana.
+    - y: array de forma (n - ventana,), con la observación que sigue
+      a cada ventana.
+
     """
 
     X = []
@@ -19,10 +24,10 @@ def crear_secuencias(datos, ventana=12):
 
     for i in range(ventana, len(datos)):
 
-        # Los 12 meses anteriores
+        # Las 'ventana' observaciones anteriores
         X.append(datos[i-ventana:i, 0])
 
-        # El mes siguiente
+        # La observación siguiente
         y.append(datos[i, 0])
 
     return np.array(X), np.array(y)
