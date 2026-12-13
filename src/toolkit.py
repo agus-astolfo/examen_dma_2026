@@ -1,3 +1,33 @@
+
+###
+### Ejercicio 2: preparación de secuencias para la LSTM
+####
+import numpy as np
+
+def crear_secuencias(datos, ventana=12):
+
+    """
+    Recibe un array de forma (n, 1) con la serie ya escalada y el
+    tamaño de la ventana (cantidad de meses anteriores).
+
+    Devuelve X con las ventanas de entrada (n - ventana, ventana)
+    e y con el valor siguiente a cada ventana (n - ventana,).
+    """
+
+    X = []
+    y = []
+
+    for i in range(ventana, len(datos)):
+
+        # Los 12 meses anteriores
+        X.append(datos[i-ventana:i, 0])
+
+        # El mes siguiente
+        y.append(datos[i, 0])
+
+    return np.array(X), np.array(y)
+
+
 ###Ejercicio 7
 ##Preprocesamiento
 ##librerías para funcion 'crear_pipeline_estimador': 
