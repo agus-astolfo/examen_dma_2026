@@ -1,4 +1,8 @@
-###
+###librerias 
+
+
+
+
 ### Ejercicio 2: preparación de secuencias para la LSTM
 ####
 import numpy as np
@@ -33,52 +37,54 @@ def crear_secuencias(datos, ventana=12):
     return np.array(X), np.array(y)
 
 
-###Ejercicio 7
-##Preprocesamiento
-##librerías para funcion 'crear_pipeline_estimador': 
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
+###Ejercicio 7 - Prepocesamiento de datos
+
+from sklearn.pipeline import Pipeline     #librería para funcion 'crear_pipeline_estimador' 
+from sklearn.impute import SimpleImputer  #librería para funcion 'crear_pipeline_estimador'
+from typing import Any 
+
+# ¿Qué pasa si nuestros datos tienen valores nulos (vacíos)? Tenemos que rellenarlos.
+# Si usamos la media de TODO el dataset antes de separar en entrenamiento y testeo,
+# estamos filtrando información del futuro (testeo) al pasado (entrenamiento). 
+# Eso se llama 'Fuga de Información' o 'Data Leakage'.
+
+# El Pipeline soluciona esto de manera robusta: encapsula el 'imputador' (el que rellena
+# los nulos) y el 'modelo' en una sola caja. Cuando hacemos validación cruzada, 
+# la media se calcula ÚNICAMENTE usando el fragmento de entrenamiento de ese pliegue.
 
 def crear_pipeline_estimador(
     estimador: Any,
     estrategia_imputacion: str = 'mean'
 ) -> Pipeline:
-    """
-    Crea un Pipeline de scikit-learn que encapsula un Imputador Estructural
-    y el estimador de Machine Learning seleccionado.
-
-    Esta estructura es clave para evitar fugas de información (data leakage)
-    al entrenar modelos con validación cruzada, garantizando que el cómputo 
-    de estadísticas de imputación se limite estrictamente a cada sub-pliegue.
-
-    Parámetros:
-    ----------
-    estimador : Any
-        Un regresor o clasificador compatible con la interfaz de scikit-learn.
-    estrategia_imputacion : str, opcional
-        Estrategia para rellenar los valores nulos ('mean', 'median', 'most_frequent', 'constant').
-        Por defecto es 'mean'.
-
-    Devuelve:
-    --------
-    Pipeline
-        Un objeto Pipeline de scikit-learn configurado.
-    """
-    return Pipeline([
+    
+    # Construimos el flujo de trabajo secuencial:
+    # • Paso 1 ('imputer'): SimpleImputer toma la columna y si encuentra un nulo, lo reemplaza
+    #   por el promedio de esa columna (u otra estrategia como 'median').
+    # • Paso 2 ('regressor'): Una vez que los datos están limpios de nulos, se los pasa al 
+    #   algoritmo para que se entrene normalmente.
+    pasos = [
         ('imputer', SimpleImputer(strategy=estrategia_imputacion)),
         ('regressor', estimador)
-    ])
+    ]
+    
+    # Consolidamos los pasos en una única estructura de Scikit-Learn
+    return Pipeline(pasos)
 
 ##Para evaluar y explicar los modelos
 ##librerías para evaluate_model y explain_model: 
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.model_selection import cross_validate
-from sklearn.inspection import permutation_importance
+from sklearn.model_selection import cross_validate       ##librería para evaluate_model
+from sklearn.inspection import permutation_importance    ##librería para explain_model
 from typing import Union, List, Dict, Any
 
 #Ejercicio 4, 7 y 8 - Evaluación del modelo
+
+# X: Contiene las columnas explicativas (las características o features) de los datos, 
+# como tamaño de la casa, antigüedad o barrio. No contiene la respuesta. 
+# y (Series): Es la etiqueta (target). Es la columna única que nuestro modelo va a intentar predecir
+# model: Es el algoritmo de Machine Learning que queremos entrenar para que aprenda la relación matemática entre X y la etiqueta y
+# k (Folds): Cantidad de veces que vamos a partir nuestro set de datos. Si k=5, dividimos el set en 5 partes. Entrenamos con 4 y evaluamos con 1.
 
 def evaluate_model(
     model: Any,
@@ -87,39 +93,18 @@ def evaluate_model(
     metrics: List[str],
     k: int = 5
 ) -> pd.DataFrame:
-    """
-    Realiza Validación Cruzada K-Fold sobre un modelo o pipeline y calcula las métricas.
-    
-    Esta función detecta automáticamente métricas negativas de scikit-learn 
-    (como 'neg_root_mean_squared_error') y las devuelve con signo positivo 
-    para facilitar su interpretación.
-
-    Parámetros:
-    ----------
-    model : Any
-        Modelo de regresión de scikit-learn o un Pipeline que termine en un estimador.
-    X : pd.DataFrame
-        Variables predictoras de entrenamiento.
-    y : pd.Series
-        Variable objetivo (target).
-    metrics : List[str]
-        Lista de métricas de evaluación para cross_validate (ej. ['neg_root_mean_squared_error']).
-    k : int, opcional
-        Número de pliegues (folds) para la validación cruzada. Por defecto es 5.
-
-    Devuelve:
-    --------
-    pd.DataFrame
-        Un DataFrame con la media y el desvío estándar de cada métrica evaluada.
-    """
-    # Ejecutamos validación cruzada en paralelo utilizando todos los núcleos disponibles (-1)
+    # Usamos 'n_jobs=-1' porque es más rápido
     scores = cross_validate(model, X, y, scoring=metrics, cv=k, n_jobs=-1)
     resultados = []
 
+    # Recorremos cada métrica solicitada (por ejemplo: ['neg_root_mean_squared_error'])
     for metric in metrics:
         raw_scores = scores[f"test_{metric}"]
 
-        # Corrección visual para métricas de pérdida (Scikit-Learn las calcula negativas por maximización)
+        # ¿Por qué este 'if' con 'neg_'?
+        # Scikit-learn tiene la regla de que "más alto siempre es mejor". Como los errores (RMSE)
+        # son mejores cuanto más bajos, sklearn los calcula con signo negativo (-25000 en vez de 25000).
+        # Para mostrar números reales y legibles a los profesores, les cambiamos el signo de vuelta a positivo.
         if metric.startswith("neg_"):
             media = -raw_scores.mean()
             desvio = raw_scores.std()
@@ -129,79 +114,123 @@ def evaluate_model(
             desvio = raw_scores.std()
             nombre_mostrar = metric
 
+        # Guardamos todo de forma limpia en un diccionario
         resultados.append({
             "Metrica": nombre_mostrar,
-            "Media": media,
+            "Media": media, 
             "Desvio": desvio
         })
 
+    # Lo transformamos a un DataFrame de pandas para que quede lindo como tabla de reporte
     return pd.DataFrame(resultados)
 
+#Ejercicio 7 - Explicación del modelo por permutación de variable
 
 def explain_model(
     model: Any,
     X_test: pd.DataFrame,
     y_test: pd.Series,
     n_repeats: int = 10,
-    random_state: int = 42,
-    color_barras: str = "#1f4e78"
+    random_state: int = 42
 ) -> pd.Series:
-    """
-    Calcula y grafica la importancia de las variables utilizando permutación.
+    # EXPLICACIÓN SENCILLA DE LA PERMUTACIÓN DE VARIABLES:
+    # ¿Cómo sabemos si una variable (ej. 'cantidad_baños') es importante?
+    # Fácil: Agarramos esa columna en nuestros datos de testeo ('X_test') y desordenamos sus filas al azar.
+    # Dejamos todas las demás columnas perfectas. Si el modelo se vuelve loco y comete muchos errores al predecir 'y_test',
+    # significa que esa columna era re importante. Si el error casi no cambia, daba igual.
     
-    Este método mide la pérdida de rendimiento (aumento del RMSE) del modelo entrenado 
-    cuando se barajan aleatoriamente los valores de una columna, aislando su importancia 
-    real sin importar la colinealidad o la tendencia al sobreajuste.
-
-    Parámetros:
-    ----------
-    model : Any
-        Modelo o Pipeline ya entrenado.
-    X_test : pd.DataFrame
-        Conjunto de datos de prueba para evaluar la permutación.
-    y_test : pd.Series
-        Etiquetas reales correspondientes al conjunto de prueba.
-    n_repeats : int, opcional
-        Número de veces que se permuta cada columna. Por defecto es 10.
-    random_state : int, opcional
-        Semilla de aleatoriedad para garantizar reproducibilidad. Por defecto es 42.
-    color_barras : str, opcional
-        Código de color hexadecimal para las barras del gráfico. Por defecto es azul oscuro ('#1f4e78').
-
-    Devuelve:
-    --------
-    pd.Series
-        Serie de pandas ordenada de forma descendente con la importancia de cada variable.
-    """
-    # Calcular las importancias mediante la penalización del RMSE
     resultado_permutacion = permutation_importance(
         model,
         X_test,
         y_test,
         scoring='neg_root_mean_squared_error',
-        n_repeats=n_repeats,
-        random_state=random_state,
+        n_repeats=n_repeats, # Repetimos el proceso varias veces para tener estabilidad estadística
+        random_state=random_state, # Semilla fija para que si ejecutás de nuevo, te dé exactamente lo mismo
         n_jobs=-1
     )
-    
-    # Convertir a una serie indexada por el nombre de las columnas
+
+    # Guardamos los resultados promedio en una Serie de pandas indexada con los nombres de nuestras columnas
     importancias_medias = pd.Series(resultado_permutacion.importances_mean, index=X_test.columns)
-    importancias_ordenadas = importancias_medias.sort_values(ascending=True)
+    importancias_ordenadas = importancias_medias.sort_values(ascending=False)
+
+    # Mostramos por consola un resumen textual rápido para control
+    print("Resumen: Importancia de Variables (Orden Descendente)")
+    print(importancias_ordenadas)
+   
+    # Retornamos la serie ordenada para que podamos usarla en celdas posteriores o comparaciones
+    return importancias_ordenadas
+
+#Ejercicio 7 - Explicación del modelo (GRAFICO)
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt #librería para graficar
+
+# Cuando entrenamos dos modelos diferentes (ej. una Regresión Lineal y un Random Forest),
+# cada uno le dará importancia a cosas distintas. Este gráfico sirve para contrastarlos
+# directamente poniendo barras de colores una al lado de la otra para cada variable.
+
+def plot_modelos(
+    imp_modelo1: pd.Series,
+    imp_modelo2: pd.Series,
+    nombre_modelo1: str = "Modelo A",
+    nombre_modelo2: str = "Modelo B",
+    color_modelo1: str = "#e37222",
+    color_modelo2: str = "#1f4e78",
+    titulo: str = "Comparación de Importancia de Variables",
+    xlabel: str = "Pérdida de rendimiento (Aumento en la métrica de error)",
+    figsize: tuple[int, int] = (11, 7)
+) -> None:
     
-    # Crear el gráfico de barras horizontales ordenado
-    plt.figure(figsize=(10, 6))
-    importancias_ordenadas.plot(
-        kind='barh', 
-        color=color_barras, 
-        edgecolor='black', 
-        alpha=0.85
+    # 1. Unimos las dos series usando pandas. Si el Modelo 1 encontró variables que el 
+    # Modelo 2 no usó (o viceversa), pandas automáticamente las alinea gracias a sus índices.
+    df_importancias = pd.DataFrame({
+        nombre_modelo1: imp_modelo1,
+        nombre_modelo2: imp_modelo2
+    })
+
+    # 2. Ordenamiento inteligente:
+    # Para que el gráfico no sea un lío visual desordenado, calculamos un promedio de importancia
+    # entre ambos modelos. Ordenamos las variables según ese promedio para que las más irrelevantes
+    # queden abajo y las más clave queden arriba.
+    df_importancias['promedio'] = df_importancias.mean(axis=1)
+    df_importancias = df_importancias.sort_values(by='promedio', ascending=True).drop(columns=['promedio'])
+
+    # 3. Creación del lienzo (figura)
+    fig, ax = plt.subplots(figsize=figsize)
+
+    # Marcamos las posiciones numéricas en el eje vertical (Y) para cada variable
+    ind = np.arange(len(df_importancias))
+    ancho_barra = 0.35 # Modificamos el grosor para que entren ambas barras cómodas por variable
+
+    # Barra del Modelo 2 (la dibujamos desplazada hacia arriba en el eje Y)
+    ax.barh(
+        ind + ancho_barra/2,
+        df_importancias[nombre_modelo2],
+        ancho_barra,
+        label=nombre_modelo2,
+        color=color_modelo2,
+        edgecolor='black',
+        alpha=0.9
     )
-    
-    plt.xlabel('Aumento en el RMSE (Pérdida de rendimiento al permutar)', fontsize=11)
-    plt.title('Importancia de Variables por Permutación (Set de Prueba)', fontsize=13, fontweight='bold', pad=15)
-    plt.grid(axis='x', linestyle='--', alpha=0.5)
+
+    # Barra del Modelo 1 (la dibujamos desplazada hacia abajo en el eje Y)
+    ax.barh(
+        ind - ancho_barra/2,
+        df_importancias[nombre_modelo1],
+        ancho_barra,
+        label=nombre_modelo1,
+        color=color_modelo1,
+        edgecolor='black',
+        alpha=0.9
+    )
+
+    # Añadimos textos explicativos al gráfico para la presentación a los profes
+    ax.set_yticks(ind)
+    ax.set_yticklabels(df_importancias.index, fontsize=11)
+    ax.set_xlabel(xlabel, fontsize=11)
+    ax.set_title(titulo, fontsize=13, fontweight='bold', pad=15)
+    ax.legend(fontsize=10, loc='lower right')
+    ax.grid(axis='x', linestyle='--', alpha=0.5) # Rejilla de guía para los ojos
+
     plt.tight_layout()
     plt.show()
-    
-    # Retorna las importancias de mayor a menor
-    return importancias_ordenadas.sort_values(ascending=False)
