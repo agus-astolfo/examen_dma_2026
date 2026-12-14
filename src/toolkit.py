@@ -143,7 +143,7 @@ def explain_model(
         model,
         X_test,
         y_test,
-        scoring='neg_root_mean_squared_error',
+        scoring: str = 'neg_root_mean_squared_error',
         n_repeats=n_repeats, # Repetimos el proceso varias veces para tener estabilidad estadística
         random_state=random_state, # Semilla fija para que si ejecutás de nuevo, te dé exactamente lo mismo
         n_jobs=-1
