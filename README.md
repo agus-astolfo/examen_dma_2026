@@ -3,7 +3,7 @@ Maestría en Ciencia de Datos, COHORTE 2026-2027
 Implementar un flujo de trabajo modular, reproducible y libre de *data leakage* para resolver problemas de clasificación y regresión sobre datos tabulares heterogéneos (variables numéricas, categóricas y valores faltantes).
 
 Conjunto de datos
-- Clasificación – Adult Income (UCI):predecir si el ingreso anual de una persona supera los USD 50.000. 
+- Clasificación – Adult Income (UCI): predecir si el ingreso anual de una persona supera los USD 50.000. 
 - Regresión – Ames House Prices: predecir el precio de venta de viviendas. 
 Etapas que contiene este pipeline: 
 I. Análisis exploratorio de datos:
