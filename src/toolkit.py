@@ -36,39 +36,59 @@ def crear_secuencias(datos, ventana=12):
 
     return np.array(X), np.array(y)
 
+### Ejercicio 10 - Proyecto Integrador - Preprocesamiento de datos
 
-###Ejercicio 7 - Prepocesamiento de datos
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from typing import Any, List
 
-from sklearn.pipeline import Pipeline     #librería para funcion 'crear_pipeline_estimador' 
-from sklearn.impute import SimpleImputer  #librería para funcion 'crear_pipeline_estimador'
-from typing import Any 
+# Cuando un dataset contiene variables de distinto tipo (numéricas y categóricas),
+# cada tipo requiere un tratamiento diferente:
+# - Las numéricas se imputan (por defecto con la mediana) y se estandarizan.
+# - Las categóricas se imputan con la categoría más frecuente y se codifican en variables binarias (One-Hot).
+# ColumnTransformer permite aplicar cada flujo a su subconjunto de columnas y unir todo en una sola matriz.
+# Al encapsularlo dentro de un Pipeline junto con el modelo, evitamos el Data Leakage durante la validación cruzada.
 
-# ¿Qué pasa si nuestros datos tienen valores nulos (vacíos)? Tenemos que rellenarlos.
-# Si usamos la media de TODO el dataset antes de separar en entrenamiento y testeo,
-# estamos filtrando información del futuro (testeo) al pasado (entrenamiento). 
-# Eso se llama 'Fuga de Información' o 'Data Leakage'.
-
-# El Pipeline soluciona esto de manera robusta: encapsula el 'imputador' (el que rellena
-# los nulos) y el 'modelo' en una sola caja. Cuando hacemos validación cruzada, 
-# la media se calcula ÚNICAMENTE usando el fragmento de entrenamiento de ese pliegue.
-
-def crear_pipeline_estimador(
+def preprocesamiento_nulos(
     estimador: Any,
-    estrategia_imputacion: str = 'mean'
+    lista_columnas_numericas: List[str],
+    lista_columnas_categoricas: List[str],
+    estrategia_num: str = "median",
+    estrategia_cat: str = "most_frequent"
 ) -> Pipeline:
-    
-    # Construimos el flujo de trabajo secuencial:
-    # • Paso 1 ('imputer'): SimpleImputer toma la columna y si encuentra un nulo, lo reemplaza
-    #   por el promedio de esa columna (u otra estrategia como 'median').
-    # • Paso 2 ('regressor'): Una vez que los datos están limpios de nulos, se los pasa al 
-    #   algoritmo para que se entrene normalmente.
-    pasos = [
-        ('imputer', SimpleImputer(strategy=estrategia_imputacion)),
-        ('regressor', estimador)
-    ]
-    
-    # Consolidamos los pasos en una única estructura de Scikit-Learn
-    return Pipeline(pasos)
+    """
+    Construye el Pipeline completo de preprocesamiento heterogéneo + modelo
+    según la estructura de referencia de la cátedra.
+    """
+    # 1. Flujo para variables numéricas
+    numericas = Pipeline([
+        ("imputar", SimpleImputer(strategy=estrategia_num)),
+        ("escalar", StandardScaler())
+    ])
+
+    # 2. Flujo para variables categóricas
+    categoricas = Pipeline([
+        ("imputar", SimpleImputer(strategy=estrategia_cat)),
+        ("codificar", OneHotEncoder(handle_unknown="ignore"))
+    ])
+
+    # 3. Unión de transformaciones por tipo de columna
+    preproceso = ColumnTransformer([
+        ("num", numericas, lista_columnas_numericas),
+        ("cat", categoricas, lista_columnas_categoricas)
+    ])
+
+    # 4. Pipeline final: preproceso + estimador
+    modelo = Pipeline([
+        ("preproceso", preproceso),
+        ("modelo", estimador)
+    ])
+
+    return modelo
+
+
 
 ##Para evaluar y explicar los modelos
 ##librerías para evaluate_model y explain_model: 
