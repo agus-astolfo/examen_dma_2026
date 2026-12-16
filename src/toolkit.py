@@ -88,7 +88,43 @@ def preprocesamiento_nulos(
 
     return modelo
 
+# Podendración reutilizable - util para modelos donde no hay HP
+#  de desbalance de clases
+from sklearn.base import ClassifierMixin, BaseEstimator, clone
+from sklearn.utils.class_weight import compute_sample_weight
+from sklearn.utils.validation import check_is_fitted
 
+class ClasificadorPonderable(ClassifierMixin, BaseEstimator):
+    """Recibe un clasificador y una opción de ponderación; permite ajustarlo
+    con o sin pesos de clases y devuelve predicciones del modelo entrenado.
+    Usar con clasificadores que admiten sample_weight en fit()."""
+
+    def __init__(self, estimador, balancear=False):
+        self.estimador = estimador
+        self.balancear = balancear
+
+    def fit(self, X, y):
+        # Cada ajuste parte de una copia sin entrenar.
+        self.estimador_ = clone(self.estimador)
+
+        if self.balancear:
+            # Los pesos se calculan con y de este fold, no con todo el dataset.
+            pesos = compute_sample_weight(class_weight="balanced", y=y)
+            self.estimador_.fit(X, y, sample_weight=pesos)
+        else:
+            self.estimador_.fit(X, y)
+
+        self.classes_ = self.estimador_.classes_
+        self.n_features_in_ = self.estimador_.n_features_in_
+        return self
+
+    def predict(self, X):
+        check_is_fitted(self, "estimador_")
+        return self.estimador_.predict(X)
+
+    def predict_proba(self, X):
+        check_is_fitted(self, "estimador_")
+        return self.estimador_.predict_proba(X)
 
 ##Para evaluar y explicar los modelos
 ##librerías para evaluate_model y explain_model: 
