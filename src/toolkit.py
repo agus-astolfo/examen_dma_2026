@@ -151,7 +151,8 @@ def explain_model(
     X_test: pd.DataFrame,
     y_test: pd.Series,
     n_repeats: int = 10,
-    random_state: int = 42
+    random_state: int = 42,
+    scoring: str = 'neg_root_mean_squared_error'
 ) -> pd.Series:
     # EXPLICACIÓN SENCILLA DE LA PERMUTACIÓN DE VARIABLES:
     # ¿Cómo sabemos si una variable (ej. 'cantidad_baños') es importante?
@@ -163,7 +164,7 @@ def explain_model(
         model,
         X_test,
         y_test,
-        scoring: str = 'neg_root_mean_squared_error',
+        scoring =scoring,
         n_repeats=n_repeats, # Repetimos el proceso varias veces para tener estabilidad estadística
         random_state=random_state, # Semilla fija para que si ejecutás de nuevo, te dé exactamente lo mismo
         n_jobs=-1
