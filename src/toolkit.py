@@ -88,8 +88,8 @@ def preprocesamiento_nulos(
 
     return modelo
 
-# Podendración reutilizable - util para modelos donde no hay HP
-#  de desbalance de clases
+# Ponderación reutilizable para clasificadores que admiten
+# sample_weight, pero no disponen del HP class_weight.
 from sklearn.base import ClassifierMixin, BaseEstimator, clone
 from sklearn.utils.class_weight import compute_sample_weight
 from sklearn.utils.validation import check_is_fitted
