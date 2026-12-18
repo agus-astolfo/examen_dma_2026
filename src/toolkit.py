@@ -1,5 +1,10 @@
 ###librerias 
-
+import os
+import random
+import mlflow
+from contextlib import contextmanager
+from sklearn.base import is_classifier
+from sklearn.model_selection import StratifiedKFold, KFold, learning_curve
 
 
 
