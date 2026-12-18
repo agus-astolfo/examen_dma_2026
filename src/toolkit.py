@@ -53,34 +53,43 @@ from typing import Any, List
 
 def preprocesamiento_nulos(
     estimador: Any,
-    lista_columnas_numericas: List[str],
-    lista_columnas_categoricas: List[str],
-    estrategia_num: str = "median",
-    estrategia_cat: str = "most_frequent"
+    num_median: list[str] | None = None,
+    num_zero: list[str] | None = None,
+    cat_freq: list[str] | None = None,
+    cat_constant: list[str] | None = None
 ) -> Pipeline:
-    """
-    Construye el Pipeline completo de preprocesamiento heterogéneo + modelo
-    según la estructura de referencia de la cátedra.
-    """
-    # 1. Flujo para variables numéricas
-    numericas = Pipeline([
-        ("imputar", SimpleImputer(strategy=estrategia_num)),
-        ("escalar", StandardScaler())
-    ])
 
-    # 2. Flujo para variables categóricas
-    categoricas = Pipeline([
-        ("imputar", SimpleImputer(strategy=estrategia_cat)),
-        ("codificar", OneHotEncoder(handle_unknown="ignore"))
-    ])
+    transformers = []
 
-    # 3. Unión de transformaciones por tipo de columna
-    preproceso = ColumnTransformer([
-        ("num", numericas, lista_columnas_numericas),
-        ("cat", categoricas, lista_columnas_categoricas)
-    ])
+    if num_median:
+        transformers.append(("num_median", Pipeline([
+            ("imputar", SimpleImputer(strategy="median")),
+            ("escalar", StandardScaler())
+        ]), num_median))
 
-    # 4. Pipeline final: preproceso + estimador
+    if num_zero:
+        transformers.append(("num_zero", Pipeline([
+            ("imputar", SimpleImputer(strategy="constant", fill_value=0)),
+            ("escalar", StandardScaler())
+        ]), num_zero))
+##num_zero ojo: reemplaza cada dato faltante por un 0 fijo (pensado para conteos o superficies donde la ausencia significa "no tiene", como metros de garaje; 
+##sin embargo, no sirve para años como GarageYrBlt porque mete un 0 frente a valores tipo 2000.
+    if cat_freq:
+        transformers.append(("cat_freq", Pipeline([
+            ("imputar", SimpleImputer(strategy="most_frequent")),
+            ("codificar", OneHotEncoder(handle_unknown="ignore", sparse_output=False))
+        ]), cat_freq))
+
+    if cat_constant:
+        transformers.append(("cat_constant", Pipeline([
+            ("imputar", SimpleImputer(strategy="constant", fill_value="Ninguno")),
+            ("codificar", OneHotEncoder(handle_unknown="ignore", sparse_output=False))
+        ]), cat_constant))
+##cat_constant: Igual que cat_freq, salvo que los faltantes se reemplazan por el texto literal "Ninguno" en vez de la moda. 
+##Esto preserva la ausencia como una categoría propia antes de aplicar One-Hot (es útil cuando no tener dato informa algo, por ejemplo que la vivienda no tiene piscina o sótano).
+
+    preproceso = ColumnTransformer(transformers, remainder="drop")
+
     modelo = Pipeline([
         ("preproceso", preproceso),
         ("modelo", estimador)
@@ -291,3 +300,49 @@ def plot_modelos(
 
     plt.tight_layout()
     plt.show()
+
+##Ejercicio 10 -- preprocesamiento
+def set_global_seed(seed: int) -> None:
+    os.environ["PYTHONHASHSEED"] = str(seed)
+    random.seed(seed)
+    np.random.seed(seed)
+
+@contextmanager
+def track_run(nombre: str, params: dict[str, Any] | None = None,
+              tags: dict[str, Any] | None = None):
+    with mlflow.start_run(run_name=nombre) as run:
+        if params:
+            mlflow.log_params(params)
+        if tags:
+            mlflow.set_tags(tags)
+        yield run
+
+def auditar_variables(dataframe):
+    resumen = []
+    for col in dataframe.columns:
+        dtype = str(dataframe[col].dtype)
+        nulos = dataframe[col].isna().sum()
+        pct_nulos = (nulos / len(dataframe)) * 100
+        unicos = dataframe[col].nunique()
+
+        if pd.api.types.is_numeric_dtype(dataframe[col]):
+            if 'id' in col.lower():
+                rol = "Identificador (Excluir)"
+            elif unicos <= 10:
+                rol = "Cuantitativa discreta / Posible categórica"
+            else:
+                rol = "Cuantitativa continua"
+        else:
+            rol = "Cualitativa (Nominal/Ordinal)"
+
+        ejemplo = dataframe[col].dropna().iloc[0] if nulos < len(dataframe) else None
+        resumen.append({
+            'Variable': col,
+            'Tipo_Pandas': dtype,
+            'Rol_Analitico': rol,
+            'Nulos': nulos,
+            'Pct_Nulos': pct_nulos,
+            'Valores_Unicos': unicos,
+            'Ejemplo': ejemplo
+        })
+    return pd.DataFrame(resumen)
