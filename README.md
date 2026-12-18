@@ -14,7 +14,8 @@ Implementar un flujo de trabajo modular, reproducible y libre de *data leakage* 
 Conjunto de datos
 - Clasificación – Adult Income (UCI): predecir si el ingreso anual de una persona supera los USD 50.000. 
 - Regresión – Ames House Prices: predecir el precio de venta de viviendas. 
-Etapas que contiene este pipeline: 
+
+## Etapas que contiene este pipeline: 
 I. Análisis exploratorio de datos:
 II. Preprocesamiento:
 III. Comparación de modelos:
@@ -27,7 +28,7 @@ VII. Reporte final:
 - `data`: Almacenamiento de los conjuntos de datos originales sin alterar.
 - - `notebooks/`: Contiene los 10 ejercicios del trabajo final.
 - - `src/toolkit.py`: funciones reutilizables de preprocesamiento y armado del pipeline (`preprocesamiento_nulos`, con `ColumnTransformer` y `Pipeline`), validación cruzada (`evaluate_model`) e interpretación de variables (`explain_model`).
-- `reports`: Figuras y tablas exportadas automáticamente. ######ESTO FALTA AGREGAR#####
+- `reports`: Figuras y tablas exportadas automáticamente.
 -  `requirements`: Librerías utilizadas y sus versiones
 
 ## Cómo ejecutar sobre un dataset nuevo
