@@ -15,10 +15,11 @@ VI. Interpretación:
 VII. Reporte final:
 
 ## Estructura del Proyecto
-- `data/raw/`: Almacenamiento de los conjuntos de datos originales sin alterar.
-- `src/toolkit.py`: funciones de preprocesamiento (`ColumnTransformer`), (`crear_pipeline_estimador`), validación cruzada (`evaluate_model`) e interpretabilidad (`explain_model`).
-- `notebooks/`: 
+- `data`: Almacenamiento de los conjuntos de datos originales sin alterar.
+- - `notebooks/`: Contiene los 10 ejercicios del trabajo final.
+- `src/toolkit.py`: Funciones de preprocesamiento (`ColumnTransformer`), (`crear_pipeline_estimador`), validación cruzada (`evaluate_model`) e interpretabilidad (`explain_model`).
 - `reports/`: Figuras y tablas exportadas automáticamente.
+-  `requirements`: Librerías utilizadas y sus versiones
 
 ## Cómo ejecutar sobre un dataset nuevo
 1. Instalar dependencias: `pip install -r requirements.txt`
