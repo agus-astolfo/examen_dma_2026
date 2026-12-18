@@ -14,8 +14,7 @@ Implementar un flujo de trabajo modular, reproducible y libre de *data leakage* 
 Conjunto de datos
 - Clasificación – Adult Income (UCI): predecir si el ingreso anual de una persona supera los USD 50.000. 
 - Regresión – Ames House Prices: predecir el precio de venta de viviendas. 
-
-## Etapas que contiene este pipeline: 
+Etapas que contiene este pipeline: 
 I. Análisis exploratorio de datos:
 II. Preprocesamiento:
 III. Comparación de modelos:
@@ -33,26 +32,12 @@ VII. Reporte final:
 
 ## Cómo ejecutar sobre un dataset nuevo
 
-1. **Instalar las dependencias:**
+1. **Instalar las dependencias (Python 3.10+):**
    ```bash
    pip install -r requirements.txt
    ```
-2. **Cargar el dataset:**
-   Guardar el archivo nuevo (por ejemplo, `mi_dataset.csv`) dentro de `data/` sin alterar el original, o cargarlo directamente desde su fuente en una celda del notebook.
 
-3. **Fijar semillas, separar la variable objetivo (`target`) y dividir los datos antes de modelar:**
-   - Llamar a `set_global_seed(42)` al inicio del notebook y usar `random_state=42` en `train_test_split` y en los modelos que tengan componente aleatorio (por ejemplo, `RandomForestClassifier` o `MLPClassifier`; modelos determinísticos como `LinearRegression` no llevan este parámetro). Las funciones `plot_learning_curves` y `explain_model` de `src/toolkit.py` ya usan `random_state=42` por defecto.
-   - Separar `X` (predictoras) e `y` (objetivo) antes de ajustar cualquier transformación.
-   - En **clasificación**, agregar `stratify=y` en `train_test_split` para mantener la proporción de clases (en **regresión** no se usa).
-
-4. **Clasificar las columnas según el tratamiento que necesiten (a partir de la auditoría inicial):**
-   - `num_median`: variables numéricas donde los faltantes se imputan con la mediana y luego se escalan.
-   - `num_zero`: conteos o medidas donde el nulo significa ausencia (`0`) y no distorsiona la escala (evitar usarla para variables como años).
-   - `cat_freq`: variables categóricas con faltantes esporádicos (se imputan con la categoría más frecuente).
-   - `cat_constant`: variables categóricas donde la ausencia tiene significado propio (se imputan con una categoría fija, como `"Ninguno"` o `"Desconocido"`).
-   - *Nota:* las columnas que no estén en ninguna lista (como identificadores tipo `Id`) se descartan automáticamente.
-
-6. **Importar las funciones desde `src/toolkit.py`:**
+2.  **Importar las funciones desde `src/toolkit.py`:**
    Primero se le indica a Python en qué carpeta está el archivo `toolkit.py`, después se importan las funciones que usa el flujo y se fija la semilla inicial:
 
    ```python
@@ -78,8 +63,39 @@ VII. Reporte final:
 
    set_global_seed(42)
    ```
+`set_global_seed(42)` fija `random` y `numpy`, pero en `train_test_split` y en los modelos con componente aleatorio (como `RandomForestClassifier` o `MLPClassifier`) igual hay que pasar `random_state=42`. Modelos determinísticos como `LinearRegression` no llevan ese parámetro, y `plot_learning_curves` / `explain_model` ya usan `42` por defecto.
 
-7. **Armar el pipeline con el modelo y evaluarlo con validación cruzada:**
+3. **Cargar el dataset y auditar las columnas:**
+   Guardar el archivo (por ejemplo `mi_dataset.csv`) en `data/` sin modificar el original, cargarlo en un `DataFrame` llamado `df` y revisar tipos, nulos y valores únicos:
+   ```python
+   import pandas as pd
+
+   df = pd.read_csv("../data/mi_dataset.csv")  # si corremos desde la raíz, usar "data/mi_dataset.csv" o adecuar ruta según donde estemos parados 
+   resumen = auditar_variables(df)
+   ```
+
+4.**Separar la variable objetivo (`target`) y dividir antes de modelar:**
+   - Separar `X` (predictoras) e `y` (objetivo) antes de ajustar cualquier transformación.
+   - En **clasificación**, agregar `stratify=y` para mantener la proporción de clases (en **regresión** quitar `stratify=y`).
+   ```python
+   from sklearn.model_selection import train_test_split
+
+   X = df.drop(columns=["nombre_target"])
+   y = df["nombre_target"]
+
+   X_train, X_test, y_train, y_test = train_test_split(
+       X, y, test_size=0.2, random_state=42, stratify=y
+   )
+   ```
+
+5. **Clasificar las columnas según el tratamiento que necesiten (a partir de la auditoría inicial):**
+   - `num_median`: variables numéricas donde los faltantes se imputan con la mediana y luego se escalan.
+   - `num_zero`: conteos o medidas donde el nulo significa ausencia (`0`) y no distorsiona la escala (evitar usarla para variables como años).
+   - `cat_freq`: variables categóricas con faltantes esporádicos (se imputan con la categoría más frecuente).
+   - `cat_constant`: variables categóricas donde la ausencia tiene significado propio (se imputan con una categoría fija, como `"Ninguno"` o `"Desconocido"`).
+   - *Nota:* las columnas que no estén en ninguna lista (como identificadores tipo `Id`) se descartan automáticamente.
+
+6. **Armar el pipeline con el modelo y evaluarlo con validación cruzada:**
    Con el dataset cargado en `df`, `X_train`/`X_test` separados (paso 3) y las listas de columnas definidas a partir de `auditar_variables(df)` (paso 5):
    ```python
    from sklearn.ensemble import RandomForestClassifier
@@ -102,7 +118,7 @@ VII. Reporte final:
    )
    ```
 
-8. **Entrenar sobre todo `X_train` e interpretar variables sobre `X_test`:**
+7. **Entrenar sobre todo `X_train` e interpretar variables sobre `X_test`:**
    `evaluate_model` solo evalúa copias internas en validación cruzada, así que antes de interpretar hay que ajustar el pipeline definitivo:
    ```python
    pipeline.fit(X_train, y_train)
