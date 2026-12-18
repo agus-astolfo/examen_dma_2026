@@ -18,7 +18,7 @@ VII. Reporte final:
 - `data`: Almacenamiento de los conjuntos de datos originales sin alterar.
 - - `notebooks/`: Contiene los 10 ejercicios del trabajo final.
 - `src/toolkit.py`: Funciones de preprocesamiento (`ColumnTransformer`), (`crear_pipeline_estimador`), validación cruzada (`evaluate_model`) e interpretabilidad (`explain_model`).
-- `reports/`: Figuras y tablas exportadas automáticamente.
+- `reports`: Figuras y tablas exportadas automáticamente. ######ESTO FALTA AGREGAR#####
 -  `requirements`: Librerías utilizadas y sus versiones
 
 ## Cómo ejecutar sobre un dataset nuevo
