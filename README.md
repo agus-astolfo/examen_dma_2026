@@ -14,7 +14,8 @@ Implementar un flujo de trabajo modular, reproducible y libre de *data leakage* 
 Conjunto de datos
 - Clasificación – Adult Income (UCI): predecir si el ingreso anual de una persona supera los USD 50.000. 
 - Regresión – Ames House Prices: predecir el precio de venta de viviendas. 
-Etapas que contiene este pipeline: 
+
+## Etapas que contiene este pipeline: 
 I. Análisis exploratorio de datos:
 II. Preprocesamiento:
 III. Comparación de modelos:
