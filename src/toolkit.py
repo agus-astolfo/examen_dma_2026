@@ -143,6 +143,64 @@ from sklearn.model_selection import cross_validate       ##librería para evalua
 from sklearn.inspection import permutation_importance    ##librería para explain_model
 from typing import Union, List, Dict, Any
 
+##Ejercicio 6
+def plot_learning_curves(
+    model,
+    X,
+    y,
+    cv=5,
+    scoring="accuracy",
+    titulo=None,
+    eje=None,
+    random_state=42,
+    n_jobs=1
+):
+    if is_classifier(model):
+        particion_folds = StratifiedKFold(n_splits=cv, shuffle=True, random_state=random_state)
+    else:
+        particion_folds = KFold(n_splits=cv, shuffle=True, random_state=random_state)
+
+    proporciones = np.linspace(0.1, 1.0, 6)
+    cantidad_casos, puntaje_entrenamiento, puntaje_validacion = learning_curve(
+        model, X, y, cv=particion_folds, train_sizes=proporciones, scoring=scoring, n_jobs=n_jobs
+    )
+
+    if scoring.startswith("neg_"):
+        puntaje_entrenamiento = -puntaje_entrenamiento
+        puntaje_validacion = -puntaje_validacion
+        nombre_metrica = scoring.replace("neg_", "").upper()
+        brecha = puntaje_validacion.mean(axis=1) - puntaje_entrenamiento.mean(axis=1)
+        etiqueta_eje = f"{nombre_metrica} (menor es mejor)"
+    else:
+        nombre_metrica = scoring
+        brecha = puntaje_entrenamiento.mean(axis=1) - puntaje_validacion.mean(axis=1)
+        etiqueta_eje = f"{nombre_metrica} (mayor es mejor)"
+
+    tabla = pd.DataFrame({
+        "n_entrenamiento": cantidad_casos,
+        "train_media": puntaje_entrenamiento.mean(axis=1),
+        "train_desvio": puntaje_entrenamiento.std(axis=1),
+        "valid_media": puntaje_validacion.mean(axis=1),
+        "valid_desvio": puntaje_validacion.std(axis=1),
+        "brecha": brecha
+    })
+
+    if eje is None:
+        fig, eje = plt.subplots(figsize=(6, 4))
+
+    eje.plot(tabla["n_entrenamiento"], tabla["train_media"], "o-", label="Entrenamiento")
+    eje.fill_between(tabla["n_entrenamiento"], tabla["train_media"] - tabla["train_desvio"], tabla["train_media"] + tabla["train_desvio"], alpha=0.15)
+    eje.plot(tabla["n_entrenamiento"], tabla["valid_media"], "o-", label="Validación")
+    eje.fill_between(tabla["n_entrenamiento"], tabla["valid_media"] - tabla["valid_desvio"], tabla["valid_media"] + tabla["valid_desvio"], alpha=0.15)
+
+    eje.set_xlabel("Cantidad de casos de entrenamiento")
+    eje.set_ylabel(etiqueta_eje)
+    eje.set_title(titulo)
+    eje.grid(alpha=0.3)
+    eje.legend()
+
+    return tabla
+
 #Ejercicio 4, 7 y 8 - Evaluación del modelo
 
 # X: Contiene las columnas explicativas (las características o features) de los datos, 
