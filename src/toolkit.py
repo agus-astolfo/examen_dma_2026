@@ -135,14 +135,6 @@ class ClasificadorPonderable(ClassifierMixin, BaseEstimator):
         check_is_fitted(self, "estimador_")
         return self.estimador_.predict_proba(X)
 
-##Para evaluar y explicar los modelos
-##librerías para evaluate_model y explain_model: 
-import pandas as pd
-import numpy as np
-from sklearn.model_selection import cross_validate       ##librería para evaluate_model
-from sklearn.inspection import permutation_importance    ##librería para explain_model
-from typing import Union, List, Dict, Any
-
 ##Ejercicio 6
 def plot_learning_curves(
     model,
@@ -200,6 +192,16 @@ def plot_learning_curves(
     eje.legend()
 
     return tabla
+
+
+##Para evaluar y explicar los modelos
+##librerías para evaluate_model y explain_model: 
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import cross_validate       ##librería para evaluate_model
+from sklearn.inspection import permutation_importance    ##librería para explain_model
+from typing import Union, List, Dict, Any
+
 
 #Ejercicio 4, 7 y 8 - Evaluación del modelo
 
