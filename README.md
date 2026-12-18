@@ -2,7 +2,7 @@
 ## Trabajo final: Examen de Data Mining Avanzado 2026
 Integrantes del grupo:
 - Agustina Astolfo 
-- Delfina Chávez Ortega
+- Delfina Chavez Ortega
 - Leonardo Perez 
 - Carlos Pena 
 - Diego Pokorski 
@@ -26,9 +26,91 @@ VII. Reporte final:
 ## Estructura del Proyecto
 - `data`: Almacenamiento de los conjuntos de datos originales sin alterar.
 - - `notebooks/`: Contiene los 10 ejercicios del trabajo final.
-- `src/toolkit.py`: Funciones de preprocesamiento (`ColumnTransformer`), (`crear_pipeline_estimador`), validación cruzada (`evaluate_model`) e interpretabilidad (`explain_model`).
+- - `src/toolkit.py`: funciones reutilizables de preprocesamiento y armado del pipeline (`preprocesamiento_nulos`, con `ColumnTransformer` y `Pipeline`), validación cruzada (`evaluate_model`) e interpretación de variables (`explain_model`).
 - `reports`: Figuras y tablas exportadas automáticamente. ######ESTO FALTA AGREGAR#####
 -  `requirements`: Librerías utilizadas y sus versiones
 
 ## Cómo ejecutar sobre un dataset nuevo
-1. Instalar dependencias: `pip install -r requirements.txt`
+
+1. **Instalar las dependencias:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Cargar el dataset:**
+   Guardar el archivo nuevo (por ejemplo, `mi_dataset.csv`) dentro de `data/` sin alterar el original, o cargarlo directamente desde su fuente en una celda del notebook.
+
+3. **Fijar semillas, separar la variable objetivo (`target`) y dividir los datos antes de modelar:**
+   - Llamar a `set_global_seed(42)` al inicio del notebook y usar `random_state=42` en `train_test_split` y en los modelos que tengan componente aleatorio (por ejemplo, `RandomForestClassifier` o `MLPClassifier`; modelos determinísticos como `LinearRegression` no llevan este parámetro). Las funciones `plot_learning_curves` y `explain_model` de `src/toolkit.py` ya usan `random_state=42` por defecto.
+   - Separar `X` (predictoras) e `y` (objetivo) antes de ajustar cualquier transformación.
+   - En **clasificación**, agregar `stratify=y` en `train_test_split` para mantener la proporción de clases (en **regresión** no se usa).
+
+4. **Clasificar las columnas según el tratamiento que necesiten (a partir de la auditoría inicial):**
+   - `num_median`: variables numéricas donde los faltantes se imputan con la mediana y luego se escalan.
+   - `num_zero`: conteos o medidas donde el nulo significa ausencia (`0`) y no distorsiona la escala (evitar usarla para variables como años).
+   - `cat_freq`: variables categóricas con faltantes esporádicos (se imputan con la categoría más frecuente).
+   - `cat_constant`: variables categóricas donde la ausencia tiene significado propio (se imputan con una categoría fija, como `"Ninguno"` o `"Desconocido"`).
+   - *Nota:* las columnas que no estén en ninguna lista (como identificadores tipo `Id`) se descartan automáticamente.
+
+6. **Importar las funciones desde `src/toolkit.py`:**
+   Primero se le indica a Python en qué carpeta está el archivo `toolkit.py`, después se importan las funciones que usa el flujo y se fija la semilla inicial:
+
+   ```python
+   import sys
+   from pathlib import Path
+
+   # Si el notebook está abierto dentro de notebooks/, sube un nivel y entra a src/
+   ruta_src = Path.cwd().parent / "src"
+
+   # Si en cambio lo ejecutás desde la carpeta principal del proyecto
+   # (donde están README.md, notebooks/ y src/), usá esta línea en lugar de la de arriba:
+   # ruta_src = Path.cwd() / "src"
+
+   sys.path.insert(0, str(ruta_src))
+
+   from toolkit import (
+       set_global_seed,
+       auditar_variables,
+       preprocesamiento_nulos,
+       evaluate_model,
+       explain_model,
+   )
+
+   set_global_seed(42)
+   ```
+
+7. **Armar el pipeline con el modelo y evaluarlo con validación cruzada:**
+   Con el dataset cargado en `df`, `X_train`/`X_test` separados (paso 3) y las listas de columnas definidas a partir de `auditar_variables(df)` (paso 5):
+   ```python
+   from sklearn.ensemble import RandomForestClassifier
+
+   pipeline = preprocesamiento_nulos(
+       estimador=RandomForestClassifier(random_state=42),
+       num_median=cols_num_median,
+       num_zero=cols_num_zero,
+       cat_freq=cols_cat_freq,
+       cat_constant=cols_cat_constant,
+   )
+
+   # Ejemplo para clasificación (en regresión usar métricas como ["neg_root_mean_squared_error"])
+   resultados_cv = evaluate_model(
+       model=pipeline,
+       X=X_train,
+       y=y_train,
+       metrics=["accuracy", "roc_auc"],
+       k=5,
+   )
+   ```
+
+8. **Entrenar sobre todo `X_train` e interpretar variables sobre `X_test`:**
+   `evaluate_model` solo evalúa copias internas en validación cruzada, así que antes de interpretar hay que ajustar el pipeline definitivo:
+   ```python
+   pipeline.fit(X_train, y_train)
+
+   # En regresión se puede omitir scoring (usa neg_root_mean_squared_error por defecto)
+   importancias = explain_model(
+       model=pipeline,
+       X_test=X_test,
+       y_test=y_test,
+       scoring="roc_auc",
+   )
+   ```
