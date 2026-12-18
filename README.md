@@ -15,14 +15,15 @@ Conjunto de datos
 - Clasificación – Adult Income (UCI): predecir si el ingreso anual de una persona supera los USD 50.000. 
 - Regresión – Ames House Prices: predecir el precio de venta de viviendas. 
 
-## Etapas que contiene este pipeline: 
-I. Análisis exploratorio de datos:
-II. Preprocesamiento:
-III. Comparación de modelos:
-IV. Optimización de hiperparámetros:
-V. Validación:
-VI. Interpretación:
-VII. Reporte final:
+## Etapas que contiene este pipeline:
+
+- **I. Análisis exploratorio de datos:** identifica tipos de variables, porcentaje de faltantes, distribución de la variable objetivo (incluido el desbalance de clases en clasificación) y relación de las variables con el objetivo (`auditar_variables`).
+- **II. Preprocesamiento:** imputa, escala y codifica según el tipo de variable, dentro de un `Pipeline` para evitar fuga de información (`preprocesamiento_nulos`).
+- **III. Comparación de modelos:** SVM, Random Forest, Gradient Boosting y MLP, cada uno con su espacio de búsqueda de hiperparámetros.
+- **IV. Optimización de hiperparámetros:** búsqueda aleatoria con validación cruzada sobre el conjunto de entrenamiento (`RandomizedSearchCV`).
+- **V. Validación:** k-fold cross-validation de los mejores modelos, con media y desvío estándar de cada métrica (`evaluate_model`).
+- **VI. Interpretación:** curvas de aprendizaje e importancia de variables por permutación (`plot_learning_curves`, `explain_model`).
+- **VII. Reporte final:** evaluación en test, tabla comparativa modelo × tarea y justificación del modelo elegido.
 
 ## Estructura del Proyecto
 - `data`: Almacenamiento de los conjuntos de datos originales sin alterar.
@@ -94,7 +95,8 @@ VII. Reporte final:
    - `num_zero`: conteos o medidas donde el nulo significa ausencia (`0`) y no distorsiona la escala (evitar usarla para variables como años).
    - `cat_freq`: variables categóricas con faltantes esporádicos (se imputan con la categoría más frecuente).
    - `cat_constant`: variables categóricas donde la ausencia tiene significado propio (se imputan con una categoría fija, como `"Ninguno"` o `"Desconocido"`).
-   - *Nota:* las columnas que no estén en ninguna lista (como identificadores tipo `Id`) se descartan automáticamente.
+   - *Nota 1:* las columnas que no estén en ninguna lista (como identificadores tipo `Id`) se descartan automáticamente.
+   - *Nota 2:* en clasificación, codificar la clase positiva como 1 antes de modelar (por ejemplo, `y = (y == ">50K").astype(int)` en Adult Income).
 
 6. **Armar el pipeline con el modelo y evaluarlo con validación cruzada:**
    Con el dataset cargado en `df`, `X_train`/`X_test` separados (paso 3) y las listas de columnas definidas a partir de `auditar_variables(df)` (paso 5):
@@ -126,9 +128,20 @@ VII. Reporte final:
 
    # En regresión se puede omitir scoring (usa neg_root_mean_squared_error por defecto)
    importancias = explain_model(
-       model=pipeline,
-       X_test=X_test,
-       y_test=y_test,
-       scoring="roc_auc",
-   )
-   ```
+
+8. **Comparar modelos y optimizar hiperparámetros (etapas III y IV).** Armar un pipeline por cada modelo (SVM, Random Forest, Gradient Boosting y MLP) con `preprocesamiento_nulos`. Como el estimador es el paso `modelo` del pipeline, los hiperparámetros se nombran con el prefijo `modelo__` (por ejemplo, `modelo__C`). En clasificación, los modelos sin `class_weight` (Gradient Boosting y MLP) se pueden envolver con `ClasificadorPonderable(estimador, balancear=True)`. Buscar los mejores hiperparámetros con `RandomizedSearchCV` sobre el conjunto de entrenamiento (en el proyecto: 20 combinaciones y 3 folds) y volver a validarlos con `evaluate_model`. Métricas usadas:
+
+- Clasificación: `balanced_accuracy` (principal), `accuracy`, `roc_auc`, `f1`, `precision`, `recall`.
+- Regresión: `neg_root_mean_squared_error` (RMSE), `neg_mean_absolute_error` (MAE), `r2`.
+
+9. **Interpretar y reportar (etapas VI y VII).** Graficar `plot_learning_curves(modelo, X_train, y_train, scoring=...)`, calcular la importancia con `explain_model` y evaluar en test. El modelo se elige con la validación cruzada; el test solo confirma que generaliza. Guardar las tablas en `reports/`:
+
+```python
+tabla_resultados.to_csv("reports/Tabla_Comparativa_Final.csv", index=False)
+```
+
+## Reproducibilidad
+
+- Todos los procesos aleatorios usan semilla fija (`RANDOM_STATE = 42`) en particiones, modelos y búsqueda de hiperparámetros, y `set_global_seed` fija las semillas de Python y NumPy.
+- Las versiones de las librerías están fijadas en `requirements.txt`.
+- Los datos originales en `data/` no se modifican: todas las transformaciones ocurren dentro del `Pipeline`.
