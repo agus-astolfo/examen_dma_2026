@@ -1,11 +1,12 @@
 # Maestría en Ciencia de Datos, COHORTE 2026-2027 
 ## Trabajo final: Examen de Data Mining Avanzado 2026
 Integrantes del grupo:
-- Leonardo Perez (Ejercicios 1 y 6)
-- Carlos Pena (Ejercicios 2 y 4)
-- Diego Pokorski (Ejercicios 3 y 5)
-- Agustina Astolfo (Ejercicios 8 y 9)
-- Delfina Chávez Ortega (Ejercicios 7 y 10)
+- Agustina Astolfo 
+- Delfina Chávez Ortega
+- Leonardo Perez 
+- Carlos Pena 
+- Diego Pokorski 
+
 
 ## Propósito
 Implementar un flujo de trabajo modular, reproducible y libre de *data leakage* para resolver problemas de clasificación y regresión sobre datos tabulares heterogéneos (variables numéricas, categóricas y valores faltantes).
