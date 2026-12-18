@@ -1,0 +1,81 @@
+Variable,Tipo_Pandas,Rol_Analitico,Nulos,Pct_Nulos,Valores_Unicos,Ejemplo
+Id,int64,Identificador (Excluir),0,0.0,1460,1
+MSSubClass,int64,Cuantitativa continua,0,0.0,15,60
+MSZoning,object,Cualitativa (Nominal/Ordinal),0,0.0,5,RL
+LotFrontage,float64,Cuantitativa continua,259,17.73972602739726,110,65.0
+LotArea,int64,Cuantitativa continua,0,0.0,1073,8450
+Street,object,Cualitativa (Nominal/Ordinal),0,0.0,2,Pave
+Alley,object,Cualitativa (Nominal/Ordinal),1369,93.76712328767123,2,Grvl
+LotShape,object,Cualitativa (Nominal/Ordinal),0,0.0,4,Reg
+LandContour,object,Cualitativa (Nominal/Ordinal),0,0.0,4,Lvl
+Utilities,object,Cualitativa (Nominal/Ordinal),0,0.0,2,AllPub
+LotConfig,object,Cualitativa (Nominal/Ordinal),0,0.0,5,Inside
+LandSlope,object,Cualitativa (Nominal/Ordinal),0,0.0,3,Gtl
+Neighborhood,object,Cualitativa (Nominal/Ordinal),0,0.0,25,CollgCr
+Condition1,object,Cualitativa (Nominal/Ordinal),0,0.0,9,Norm
+Condition2,object,Cualitativa (Nominal/Ordinal),0,0.0,8,Norm
+BldgType,object,Cualitativa (Nominal/Ordinal),0,0.0,5,1Fam
+HouseStyle,object,Cualitativa (Nominal/Ordinal),0,0.0,8,2Story
+OverallQual,int64,Cuantitativa discreta / Posible categórica,0,0.0,10,7
+OverallCond,int64,Cuantitativa discreta / Posible categórica,0,0.0,9,5
+YearBuilt,int64,Cuantitativa continua,0,0.0,112,2003
+YearRemodAdd,int64,Cuantitativa continua,0,0.0,61,2003
+RoofStyle,object,Cualitativa (Nominal/Ordinal),0,0.0,6,Gable
+RoofMatl,object,Cualitativa (Nominal/Ordinal),0,0.0,8,CompShg
+Exterior1st,object,Cualitativa (Nominal/Ordinal),0,0.0,15,VinylSd
+Exterior2nd,object,Cualitativa (Nominal/Ordinal),0,0.0,16,VinylSd
+MasVnrType,object,Cualitativa (Nominal/Ordinal),8,0.547945205479452,4,BrkFace
+MasVnrArea,float64,Cuantitativa continua,8,0.547945205479452,327,196.0
+ExterQual,object,Cualitativa (Nominal/Ordinal),0,0.0,4,Gd
+ExterCond,object,Cualitativa (Nominal/Ordinal),0,0.0,5,TA
+Foundation,object,Cualitativa (Nominal/Ordinal),0,0.0,6,PConc
+BsmtQual,object,Cualitativa (Nominal/Ordinal),37,2.5342465753424657,4,Gd
+BsmtCond,object,Cualitativa (Nominal/Ordinal),37,2.5342465753424657,4,TA
+BsmtExposure,object,Cualitativa (Nominal/Ordinal),38,2.6027397260273974,4,No
+BsmtFinType1,object,Cualitativa (Nominal/Ordinal),37,2.5342465753424657,6,GLQ
+BsmtFinSF1,int64,Cuantitativa continua,0,0.0,637,706
+BsmtFinType2,object,Cualitativa (Nominal/Ordinal),38,2.6027397260273974,6,Unf
+BsmtFinSF2,int64,Cuantitativa continua,0,0.0,144,0
+BsmtUnfSF,int64,Cuantitativa continua,0,0.0,780,150
+TotalBsmtSF,int64,Cuantitativa continua,0,0.0,721,856
+Heating,object,Cualitativa (Nominal/Ordinal),0,0.0,6,GasA
+HeatingQC,object,Cualitativa (Nominal/Ordinal),0,0.0,5,Ex
+CentralAir,object,Cualitativa (Nominal/Ordinal),0,0.0,2,Y
+Electrical,object,Cualitativa (Nominal/Ordinal),1,0.0684931506849315,5,SBrkr
+1stFlrSF,int64,Cuantitativa continua,0,0.0,753,856
+2ndFlrSF,int64,Cuantitativa continua,0,0.0,417,854
+LowQualFinSF,int64,Cuantitativa continua,0,0.0,24,0
+GrLivArea,int64,Cuantitativa continua,0,0.0,861,1710
+BsmtFullBath,int64,Cuantitativa discreta / Posible categórica,0,0.0,4,1
+BsmtHalfBath,int64,Cuantitativa discreta / Posible categórica,0,0.0,3,0
+FullBath,int64,Cuantitativa discreta / Posible categórica,0,0.0,4,2
+HalfBath,int64,Cuantitativa discreta / Posible categórica,0,0.0,3,1
+BedroomAbvGr,int64,Cuantitativa discreta / Posible categórica,0,0.0,8,3
+KitchenAbvGr,int64,Cuantitativa discreta / Posible categórica,0,0.0,4,1
+KitchenQual,object,Cualitativa (Nominal/Ordinal),0,0.0,4,Gd
+TotRmsAbvGrd,int64,Cuantitativa continua,0,0.0,12,8
+Functional,object,Cualitativa (Nominal/Ordinal),0,0.0,7,Typ
+Fireplaces,int64,Cuantitativa discreta / Posible categórica,0,0.0,4,0
+FireplaceQu,object,Cualitativa (Nominal/Ordinal),690,47.26027397260274,5,TA
+GarageType,object,Cualitativa (Nominal/Ordinal),81,5.5479452054794525,6,Attchd
+GarageYrBlt,float64,Cuantitativa continua,81,5.5479452054794525,97,2003.0
+GarageFinish,object,Cualitativa (Nominal/Ordinal),81,5.5479452054794525,3,RFn
+GarageCars,int64,Cuantitativa discreta / Posible categórica,0,0.0,5,2
+GarageArea,int64,Cuantitativa continua,0,0.0,441,548
+GarageQual,object,Cualitativa (Nominal/Ordinal),81,5.5479452054794525,5,TA
+GarageCond,object,Cualitativa (Nominal/Ordinal),81,5.5479452054794525,5,TA
+PavedDrive,object,Cualitativa (Nominal/Ordinal),0,0.0,3,Y
+WoodDeckSF,int64,Cuantitativa continua,0,0.0,274,0
+OpenPorchSF,int64,Cuantitativa continua,0,0.0,202,61
+EnclosedPorch,int64,Cuantitativa continua,0,0.0,120,0
+3SsnPorch,int64,Cuantitativa continua,0,0.0,20,0
+ScreenPorch,int64,Cuantitativa continua,0,0.0,76,0
+PoolArea,int64,Cuantitativa discreta / Posible categórica,0,0.0,8,0
+PoolQC,object,Cualitativa (Nominal/Ordinal),1453,99.52054794520548,3,Ex
+Fence,object,Cualitativa (Nominal/Ordinal),1179,80.75342465753424,4,MnPrv
+MiscFeature,object,Cualitativa (Nominal/Ordinal),1406,96.30136986301369,4,Shed
+MiscVal,int64,Cuantitativa continua,0,0.0,21,0
+MoSold,int64,Cuantitativa continua,0,0.0,12,2
+YrSold,int64,Cuantitativa discreta / Posible categórica,0,0.0,5,2008
+SaleType,object,Cualitativa (Nominal/Ordinal),0,0.0,9,WD
+SaleCondition,object,Cualitativa (Nominal/Ordinal),0,0.0,6,Normal

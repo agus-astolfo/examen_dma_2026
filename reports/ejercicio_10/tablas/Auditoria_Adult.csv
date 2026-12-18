@@ -1,0 +1,15 @@
+Variable,Tipo_Pandas,Rol_Analitico,Nulos,Pct_Nulos,Valores_Unicos,Ejemplo
+age,int64,Cuantitativa continua,0,0.0,74,25
+workclass,category,Cualitativa (Nominal/Ordinal),2799,5.7307235575938735,8,Private
+fnlwgt,int64,Cuantitativa continua,0,0.0,28523,226802
+education,category,Cualitativa (Nominal/Ordinal),0,0.0,16,11th
+education-num,int64,Cuantitativa continua,0,0.0,16,7
+marital-status,category,Cualitativa (Nominal/Ordinal),0,0.0,7,Never-married
+occupation,category,Cualitativa (Nominal/Ordinal),2809,5.751197739650301,14,Machine-op-inspct
+relationship,category,Cualitativa (Nominal/Ordinal),0,0.0,6,Own-child
+race,category,Cualitativa (Nominal/Ordinal),0,0.0,5,Black
+sex,category,Cualitativa (Nominal/Ordinal),0,0.0,2,Male
+capital-gain,int64,Cuantitativa continua,0,0.0,123,0
+capital-loss,int64,Cuantitativa continua,0,0.0,99,0
+hours-per-week,int64,Cuantitativa continua,0,0.0,96,40
+native-country,category,Cualitativa (Nominal/Ordinal),857,1.7546374022357807,41,United-States
