@@ -1,5 +1,5 @@
 # Maestría en Ciencia de Datos, COHORTE 2026-2027 
-Trabajo final: Examen de Data Mining Avanzado 2026
+## Trabajo final: Examen de Data Mining Avanzado 2026
 Integrantes del grupo:
 - Leonardo Perez (Ejercicios 1 y 6)
 - Carlos Pena (Ejercicios 2 y 4)
